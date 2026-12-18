@@ -45,8 +45,8 @@ inputs:
     default: 'false'
   auth-only:
     description: >-
-      Write only the API key header (`--remote_header=x-buildbuddy-api-key=...`)
-      and nothing else. Use this when your own `.bazelrc` already defines how
+      Write only the API key headers (`--remote_header=x-buildbuddy-api-key=...`
+      and `--bes_header=x-buildbuddy-api-key=...`) and nothing else. Use this when your own `.bazelrc` already defines how
       to talk to BuildBuddy (for example `build:remote` / `build:bes` configs)
       and you select a config per invocation. Endpoint and feature inputs
       below are ignored.

@@ -65,7 +65,7 @@ jobs:
           cache-compression: true
           remote-downloader: true
 
-      - name: auth-only writes just the header
+      - name: auth-only writes just the headers
         id: auth
         uses: ./
         with:
@@ -163,6 +163,9 @@ jobs:
           # The second run rewrote the flags file: new key, no leftovers.
           [[ "$(grep -c 'remote_header' "$RW_FLAGS")" == 1 ]]
           grep -qx 'common --remote_header=x-buildbuddy-api-key=fake-write-key-2' "$RW_FLAGS"
+          # BES requests only carry --bes_header, so the key is written for both.
+          [[ "$(grep -c 'bes_header' "$RW_FLAGS")" == 1 ]]
+          grep -qx 'common --bes_header=x-buildbuddy-api-key=fake-write-key-2' "$RW_FLAGS"
           absent 'jobs=16' "$RW_FLAGS"
           grep -qx 'common --bes_backend=grpcs://remote.buildbuddy.io' "$RW_FLAGS"
           grep -qx 'common --remote_cache=grpcs://remote.buildbuddy.io' "$RW_FLAGS"
@@ -172,15 +175,17 @@ jobs:
           [[ "$RO_MODE" == read-only ]]
           [[ "$RO_FLAGS" != "$RW_FLAGS" ]]
           grep -qx 'common:buildbuddy --remote_header=x-buildbuddy-api-key=fake-read-key' "$RO_FLAGS"
+          grep -qx 'common:buildbuddy --bes_header=x-buildbuddy-api-key=fake-read-key' "$RO_FLAGS"
           grep -qx 'common:buildbuddy --noremote_upload_local_results' "$RO_FLAGS"
           grep -qx 'common:buildbuddy --remote_cache_compression' "$RO_FLAGS"
           grep -qx 'common:buildbuddy --experimental_remote_downloader=grpcs://remote.buildbuddy.io' "$RO_FLAGS"
           grep -qx 'common:buildbuddy --experimental_remote_downloader_local_fallback' "$RO_FLAGS"
-          [[ "$(grep -vc '^#' "$RO_FLAGS")" == 10 ]]
+          [[ "$(grep -vc '^#' "$RO_FLAGS")" == 11 ]]
 
           [[ "$AUTH_MODE" == read-only ]]
           grep -qx 'common:remote --remote_header=x-buildbuddy-api-key=fake-read-key' "$AUTH_FLAGS"
-          [[ "$(grep -vc '^#' "$AUTH_FLAGS")" == 1 ]]
+          grep -qx 'common:remote --bes_header=x-buildbuddy-api-key=fake-read-key' "$AUTH_FLAGS"
+          [[ "$(grep -vc '^#' "$AUTH_FLAGS")" == 2 ]]
 
           [[ "$SKIP_MODE" == disabled && "$SKIP_AUTH" == false ]]
           [[ ! -e "$TMP/skip.bazelrc" ]]
@@ -191,6 +196,7 @@ jobs:
 
           [[ "$ANON_MODE" == anonymous ]]
           absent 'remote_header' "$ANON_FLAGS"
+          absent 'bes_header' "$ANON_FLAGS"
           absent 'remote_cache' "$ANON_FLAGS"
           grep -qx 'common --bes_backend=grpcs://remote.buildbuddy.io' "$ANON_FLAGS"
 

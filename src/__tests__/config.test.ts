@@ -71,6 +71,7 @@ describe('buildLines', () => {
       'common --remote_timeout=10m',
       'common --build_metadata=ROLE=CI',
       'common --remote_header=x-buildbuddy-api-key=k',
+      'common --bes_header=x-buildbuddy-api-key=k',
     ])
   })
 
@@ -135,6 +136,7 @@ describe('buildLines', () => {
       'common --bes_backend=grpcs://remote.buildbuddy.io',
       'common --build_metadata=ROLE=CI',
       'common --remote_header=x-buildbuddy-api-key=r',
+      'common --bes_header=x-buildbuddy-api-key=r',
     ])
   })
 
@@ -144,7 +146,7 @@ describe('buildLines', () => {
     )
   })
 
-  it('writes only the header in auth-only mode', () => {
+  it('writes only the headers in auth-only mode', () => {
     expect(
       flags(
         buildLines(inputs({ authOnly: true, visibility: 'PUBLIC', cacheCompression: true, remoteDownloader: true }), {
@@ -152,16 +154,18 @@ describe('buildLines', () => {
           key: 'k',
         }),
       ),
-    ).toEqual(['common --remote_header=x-buildbuddy-api-key=k'])
+    ).toEqual(['common --remote_header=x-buildbuddy-api-key=k', 'common --bes_header=x-buildbuddy-api-key=k'])
     expect(flags(buildLines(inputs({ authOnly: true, config: 'remote' }), { mode: 'read-only', key: 'r' }))).toEqual([
       'common:remote --noremote_upload_local_results',
       'common:remote --remote_header=x-buildbuddy-api-key=r',
+      'common:remote --bes_header=x-buildbuddy-api-key=r',
     ])
   })
 
   it('writes no header in anonymous mode', () => {
     const lines = flags(buildLines(inputs({ remoteCache: false }), { mode: 'anonymous', key: '' }))
     expect(lines.join('\n')).not.toContain('remote_header')
+    expect(lines.join('\n')).not.toContain('bes_header')
     expect(lines.join('\n')).not.toContain('remote_cache')
   })
 
