@@ -112,6 +112,7 @@ describe('run', () => {
     expect(h.secrets).toEqual(['key1', 'ro'])
     expect(read(h.rc)).toBe(`import ${h.flagsFile()}\n`)
     expect(read(h.flagsFile())).toContain('common --remote_header=x-buildbuddy-api-key=key1\n')
+    expect(read(h.flagsFile())).toContain('common --bes_header=x-buildbuddy-api-key=key1\n')
     expect(h.exported).toEqual({ BUILDBUDDY_BAZELRC: h.flagsFile() })
     expect(h.infos.join('\n')).not.toContain('key1')
     expect(h.infos.join('\n')).toContain('x-buildbuddy-api-key=***')

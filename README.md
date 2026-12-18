@@ -117,7 +117,9 @@ common:rbe          --config=read-write --remote_executor=grpcs://remote.buildbu
 ```
 
 In `auth-only` mode the action writes `--remote_header=x-buildbuddy-api-key=...`
-under `common` (or `common:<config>` if `config` is set) and nothing else,
+and `--bes_header=x-buildbuddy-api-key=...` (Bazel sends only the latter with
+build event requests) under `common` (or `common:<config>` if `config` is set)
+and nothing else,
 except `--noremote_upload_local_results` for read-only keys, which you can turn
 off with `read-only-disable-uploads: false`.
 
@@ -183,7 +185,7 @@ downloads with a checksum are cacheable, which is one more reason to set
 | `read-only-api-key`         | `""`    | Read-only key, used when `api-key` is empty. Falls back to `$BUILDBUDDY_READ_ONLY_API_KEY`.                                                                                                                                 |
 | `missing-key`               | `warn`  | When no key is available: `warn` skips configuration with a warning annotation, `skip` does so quietly, `anonymous` configures BES without a key (invocations are public and not tied to your org), `error` fails the step. |
 | `export-env`                | `false` | Also export the chosen key as `BUILDBUDDY_API_KEY` for later steps.                                                                                                                                                         |
-| `auth-only`                 | `false` | Write only the API key header; ignore the feature inputs below. See [Bring your own configs](#bring-your-own-configs-auth-only).                                                                                            |
+| `auth-only`                 | `false` | Write only the API key headers; ignore the feature inputs below. See [Bring your own configs](#bring-your-own-configs-auth-only).                                                                                           |
 | `read-only-disable-uploads` | `true`  | With a read-only key, also write `--noremote_upload_local_results`.                                                                                                                                                         |
 
 ### BuildBuddy features
@@ -222,8 +224,8 @@ The flags file is rewritten on every run, and there is one per
 `rc-command`/`config` combination, so runs with different configs coexist while
 a rerun with the same config replaces its predecessor. The user rc file only
 ever gains a single `import` line per flags file, so rerunning the action
-never duplicates flags. A duplicated `--remote_header` would otherwise be sent
-as a comma-joined value and break authentication.
+never duplicates flags. A duplicated `--remote_header` or `--bes_header` would
+otherwise be sent as a comma-joined value and break authentication.
 
 The flags file path is exported to later steps as `BUILDBUDDY_BAZELRC`, so
 `bazel --bazelrc="$BUILDBUDDY_BAZELRC" build //...` works even if something

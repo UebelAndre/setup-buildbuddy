@@ -25800,9 +25800,13 @@ function buildLines(inputs, resolution) {
         }
     }
     if (key) {
-        // --remote_header is applied to BES, remote cache and remote execution
-        // requests, and Bazel redacts it from its own logs.
+        // --remote_header covers the remote cache, remote execution and the remote
+        // downloader. BES requests only carry --bes_header, and BuildBuddy rejects
+        // unauthenticated build event streams, so the key is written for both.
         lines.push(`${prefix} --remote_header=${exports.API_KEY_HEADER}=${key}`);
+        if (authOnly || inputs.bes) {
+            lines.push(`${prefix} --bes_header=${exports.API_KEY_HEADER}=${key}`);
+        }
     }
     if (inputs.bazelrc.trim()) {
         // Multiline YAML inputs end with a newline; drop that one trailing blank.
